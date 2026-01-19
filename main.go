@@ -1,11 +1,13 @@
 package main
 
-import "fmt"
-import "github.com/spf13/pflag"
-import "os"
-import "github.com/go-git/go-git/v5"
+import (
+	"fmt"
+	"os"
 
-import "github.com/go-git/go-git/v5/plumbing"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/go-git/go-git/v5"
+	"github.com/spf13/pflag"
+)
 
 type Args struct {
 	root string
@@ -30,14 +32,10 @@ func main() {
 		fmt.Println("error: ", err)
 		return
 	}
-	branches, err := repo.Branches()
-	if err != nil {
-		fmt.Println("error: ", err)
-		return
+	branch_model, err := create_initial_model(repo)
+	p := tea.NewProgram(branch_model)
+	if _, err := p.Run(); err != nil {
+		fmt.Printf("Alas, there's been an error: %v", err)
+		os.Exit(1)
 	}
-	branches.ForEach(func(branch *plumbing.Reference) error {
-	fmt.Println(branch.Name().Short())
-	// branch.Hash().String(), 
-	return nil
-})
 }
