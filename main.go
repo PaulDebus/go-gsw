@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 
-	tea "github.com/charmbracelet/bubbletea"
+	// tea "github.com/charmbracelet/bubbletea"
+	// "github.com/charmbracelet/huh"
 	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/spf13/pflag"
 )
 
@@ -28,14 +30,22 @@ func parseArgs() Args {
 func main() {
 	args := parseArgs()
 	repo, err := git.PlainOpen(args.root)
-	if (err != nil) {
+	if err != nil {
 		fmt.Println("error: ", err)
 		return
 	}
-	branch_model, err := create_initial_model(repo)
-	p := tea.NewProgram(branch_model)
-	if _, err := p.Run(); err != nil {
-		fmt.Printf("Alas, there's been an error: %v", err)
-		os.Exit(1)
+	var branch plumbing.Reference
+	form, err := huhselect(repo, &branch)
+	err = form.Run()
+	if err != nil {
+		fmt.Println(err)
 	}
+	fmt.Println(branch.Hash())
+
+	// branch_model, err := create_initial_model(repo)
+	// p := tea.NewProgram(branch_model)
+	// if _, err := p.Run(); err != nil {
+	// 	fmt.Printf("Alas, there's been an error: %v", err)
+	// 	os.Exit(1)
+	// }
 }
